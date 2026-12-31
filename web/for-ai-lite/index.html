@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173a36"><title>For AI · 로컬 기록실</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css"></head><body>
+<header><div><small>FOR AI</small><h1>로컬 기록실</h1></div><span id="connection">기기 저장</span></header>
+<main>
+<p class="intro">중요한 내용을 남기고, 확인한 기록을 다음 작업에서 다시 찾으세요. 기록은 이 브라우저에 저장됩니다.</p>
+<div class="layout"><section><h2 id="editorTitle">새 기록</h2>
+<form id="editor">
+<label>제목<input id="title" maxlength="200" required placeholder="예: 이번 주 작업 방향"></label>
+<label>내용<textarea id="body" maxlength="100000" rows="9" placeholder="기억할 내용이나 TODO를 적어 주세요"></textarea></label>
+<label>태그<input id="tags" maxlength="500" placeholder="취업, 학습, 프로젝트"></label>
+<div class="fields"><label>우선순위<select id="priority"><option value="3">높음</option><option value="2" selected>보통</option><option value="1">낮음</option></select></label>
+<label>자동 만료<select id="retention"><option value="7">7일</option><option value="30">30일</option><option value="0">없음</option></select></label></div>
+<label class="check"><input id="confirmed" type="checkbox"> 확인한 기록으로 계속 보관</label>
+<div class="actions"><button type="submit">저장</button><button type="button" id="cancel" hidden>편집 취소</button></div>
+</form></section>
+<section><h2>기록 목록</h2><label>검색<input id="search" type="search" placeholder="제목, 내용, 태그"></label>
+<label class="check"><input id="pinned" type="checkbox"> 확인 보관만 보기</label>
+<div id="count" aria-live="polite"></div><div id="list"></div></section></div>
+<section><h2>AI에 전달할 문맥</h2><p>만료되지 않은 기록 중 확인 보관과 우선순위를 반영해 최대 6,000자로 모읍니다. 내용을 검토한 뒤 원하는 AI에 직접 붙여 넣으세요.</p>
+<button id="preview">문맥 만들기</button><label id="contextLabel" hidden>전달할 내용<textarea id="context" rows="7"></textarea></label>
+<button id="copy" hidden>복사</button></section>
+<section><h2>백업과 정리</h2><p>브라우저 데이터를 지우면 기록도 사라질 수 있습니다. 백업 파일은 안전한 곳에 보관하세요.</p>
+<div class="actions"><button id="export">JSON 내보내기</button><label class="file">백업 가져오기<input id="import" type="file" accept=".json,application/json"></label><button id="clean" class="secondary">만료 기록 삭제</button></div>
+<p>만료된 기록은 목록에서 숨겨집니다. 삭제 버튼을 눌러야 실제로 제거됩니다. 가져오기는 같은 ID의 기존 기록을 유지합니다.</p></section>
+<p role="status" id="status" aria-live="polite"></p>
+</main><script src="./core.js"></script><script src="./app.js"></script></body></html>
