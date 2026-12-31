@@ -1,0 +1,4 @@
+.assetsignore
+README.md
+tests/
+*.test.cjs

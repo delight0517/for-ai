@@ -1,7 +1,7 @@
 'use strict';
 const PREFIX = 'for-ai-lite-shell-' + self.registration.scope + '-';
-const CACHE = PREFIX + 'v1';
-const ASSETS = ['./','./index.html','./core.js','./app.js','./style.css','./manifest.webmanifest','./icon.svg'];
+const CACHE = PREFIX + 'v2-reader';
+const ASSETS = ['./','./index.html','./core.js','./app.js','./style.css','./manifest.webmanifest','./icon.svg','./reader.html','./reader.js','./reader.css'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
 });
@@ -16,3 +16,4 @@ self.addEventListener('fetch', event => {
   if (!allowed.includes(url.pathname) || url.search) return;
   event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(event.request)) || fetch(event.request)));
 });
+
