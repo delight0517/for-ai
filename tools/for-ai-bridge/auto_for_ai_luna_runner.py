@@ -19,6 +19,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import for_ai_ephemeral_memory as ephemeral_mod  # noqa: E402
 import auto_for_ai_mcp as mcp_mod  # noqa: E402
 import auto_for_ai_state as state_mod  # noqa: E402
 
@@ -381,6 +382,8 @@ def cmd_start(args: argparse.Namespace) -> int:
             cmd.extend(["--project", args.project])
         if args.once:
             cmd.append("--once")
+        if args.no_watch:
+            cmd.append("--no-watch")
         SUPPORT_DIR.mkdir(parents=True, exist_ok=True)
         out_fh = LOG_FILE.open("a", encoding="utf-8")
         default_cwd = os.environ.get("FOR_AI_WORKDIR") or str(Path.home())
@@ -414,6 +417,7 @@ def cmd_start(args: argparse.Namespace) -> int:
 
     attempted: set[str] = set()
     slices = 0
+    idle_delay = 30
     try:
         while True:
             if STOP_FILE.exists():
@@ -427,8 +431,25 @@ def cmd_start(args: argparse.Namespace) -> int:
             preview = pick_next_slice(collected, attempted_keys=attempted)
             if not preview:
                 state["lastStatus"] = "queue_empty"
-                _append_log("Queue has no remaining unblocked Mac/iOS slices. Stopping.")
-                break
+                state["currentTitle"] = ""
+                state["currentKind"] = ""
+                state["updatedAt"] = _now_iso()
+                if args.once or args.no_watch:
+                    _write_runner_state(state)
+                    break
+                ephemeral_mod.purge_expired()
+                state["nextCheckSeconds"] = idle_delay
+                _write_runner_state(state)
+                # Check the stop file during backoff so stopping remains responsive.
+                for _ in range(idle_delay):
+                    if STOP_FILE.exists():
+                        break
+                    time.sleep(1)
+                idle_delay = min(idle_delay * 2, 900)
+                continue
+
+            idle_delay = 30
+            state.pop("nextCheckSeconds", None)
 
             state["currentTitle"] = preview["title"]
             state["currentKind"] = preview["kind"]
@@ -492,6 +513,7 @@ def main() -> int:
     p_start.add_argument("--timeout-seconds", type=int, default=900)
     p_start.add_argument("--max-slices", type=int, default=20)
     p_start.add_argument("--once", action="store_true")
+    p_start.add_argument("--no-watch", action="store_true", help="Exit when the queue is empty")
     p_start.add_argument("--background", action="store_true")
 
     sub.add_parser("stop", help="Stop running Auto FOR AI Luna runner")

@@ -27,6 +27,7 @@ BRIDGE_DIR = Path(__file__).resolve().parent
 if str(BRIDGE_DIR) not in sys.path:
     sys.path.insert(0, str(BRIDGE_DIR))
 
+import for_ai_ephemeral_memory as ephemeral_mod
 import auto_for_ai_state as state_mod
 import for_ai_auto_doctor as doctor_mod
 import for_ai_hygiene as hygiene_mod
@@ -317,8 +318,8 @@ def _collect_agent_tasks(
         key=lambda n: (
             0 if n.get("priorityFlag") else 1,
             0 if n.get("urgent") else 1,
-            -len(actionable_by_id.get(str(n.get("id") or "")) or []),
             -len(unstructured_by_id.get(str(n.get("id") or "")) or []),
+            -len(actionable_by_id.get(str(n.get("id") or "")) or []),
             str(n.get("updatedAt") or ""),
         )
     )
@@ -1234,7 +1235,43 @@ def tool_auto_for_ai_onlychat_control(args: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
+def tool_auto_for_ai_ephemeral_memory(args: Dict[str, Any]) -> Dict[str, Any]:
+    """Manage explicitly supplied local summaries without modifying source notes."""
+    try:
+        action = args.get("action")
+        if action == "put":
+            result = ephemeral_mod.put(args.get("key"), args.get("summary"),
+                                       args.get("priority", 0), args.get("ttlSeconds", 86400))
+            return {"ok": True, **result}
+        if action == "search":
+            return {"ok": True, "results": ephemeral_mod.search(
+                args.get("query", ""), args.get("limit", 5))}
+        if action == "purge":
+            return {"ok": True, "removed": ephemeral_mod.purge_expired()}
+        return {"ok": False, "error": "action must be put, search or purge"}
+    except (ValueError, TypeError, OSError) as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 TOOLS: List[Dict[str, Any]] = [
+    {
+        "name": "auto_for_ai_ephemeral_memory",
+        "description": "Store explicitly selected local summaries with expiry, search by relevance and user priority, or purge expired cache entries. Source notes are never deleted.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["put", "search", "purge"]},
+                "key": {"type": "string", "maxLength": 200},
+                "summary": {"type": "string", "maxLength": 2000},
+                "priority": {"type": "integer", "minimum": 0, "maximum": 5},
+                "ttlSeconds": {"type": "integer", "minimum": 60, "maximum": 604800},
+                "query": {"type": "string"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 10},
+            },
+            "required": ["action"],
+            "additionalProperties": False,
+        },
+    },
     {
         "name": "auto_for_ai_status",
         "description": "Check Auto For AI status: whether OnlyChat is running in background, whether Auto For AI is paused, disk health, and task ledger counts.",
@@ -1496,6 +1533,7 @@ TOOLS: List[Dict[str, Any]] = [
 ]
 
 TOOL_HANDLERS = {
+    "auto_for_ai_ephemeral_memory": tool_auto_for_ai_ephemeral_memory,
     "auto_for_ai_status": tool_auto_for_ai_status,
     "auto_for_ai_pause": tool_auto_for_ai_pause,
     "auto_for_ai_resume": tool_auto_for_ai_resume,
