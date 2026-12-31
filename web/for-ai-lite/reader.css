@@ -1,0 +1,6 @@
+[hidden]{display:none!important}.reader-back{color:white;text-decoration:underline}.reader-nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.reader-nav{position:sticky;top:0;background:#f3f3e9;padding:8px 0;z-index:1}.reader-nav button[aria-current="page"]{background:#173a36;color:white}
+.reader-item{border-top:1px solid #c7d5ca;padding:12px 0;overflow-wrap:anywhere}.reader-item p,#readingBody{white-space:pre-wrap;overflow-wrap:anywhere}
+.reader-item .reply{margin-left:18px;border-left:2px solid #c7d5ca;padding-left:10px}
+#recovery{display:block;overflow-wrap:anywhere;background:#fff5d5;padding:12px;user-select:all}
+#readerStatus{padding:10px;background:#e0e9e2;border-radius:8px}
