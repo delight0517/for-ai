@@ -1,0 +1,25 @@
+name: Reader space checks
+on:
+  pull_request:
+    paths:
+      - 'services/reader-space/**'
+      - 'web/for-ai-lite/**'
+      - '.github/workflows/reader-space.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'services/reader-space/**'
+      - 'web/for-ai-lite/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test services/reader-space/worker.test.mjs web/for-ai-lite/tests/*.test.cjs
+      - run: node --check web/for-ai-lite/reader.js && node --check services/reader-space/worker.mjs
